@@ -26,7 +26,7 @@ body.mini{grid-template:auto auto/minmax(0,420px);justify-content:center;height:
 <aside><div id="disc"><i id="art"></i></div><div id="stage"><div id="yt"></div></div><div id="ext"></div></aside>
 <footer><div id="now">Ничего не играет</div><button id="prev" aria-label="Назад">⏮</button><button id="pp" aria-label="Пауза или пуск">⏯</button><button id="next" aria-label="Дальше">⏭</button><span id="time">0:00</span><input type="range" id="seek" max="1000" value="0" aria-label="Позиция"><button id="rep">Повтор</button><button id="shuf">Перемешать</button><button id="sleep">Сон</button><button id="mini">Мини</button><input type="range" id="vol" value="70" aria-label="Громкость"></footer>
 <audio id="au"></audio>
-<script src="https://www.youtube.com/iframe_api"></script><script src="https://w.soundcloud.com/player/api.js"></script>
+<script src="https://w.soundcloud.com/player/api.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}},save=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
@@ -90,7 +90,7 @@ function play(n){
  if(!queue[n])return;stop();i=n;const t=cur=queue[n],v=+$('vol').value;
  $('now').textContent=t.name;$('art').style.backgroundImage=t.img?`url("${t.img}")`:'';document.documentElement.style.setProperty('--a',colors[t.src]);
  $('stage').style.display=t.src==='youtube'?'':'none';
- if(t.src==='youtube'){if(yt?.loadVideoById){yt.loadVideoById(t.id);yt.setVolume(v)}else $('now').textContent='YouTube ещё загружается, нажмите трек снова'}
+ if(t.src==='youtube'){if(yt?.loadVideoById){yt.loadVideoById(t.id);yt.setVolume(v)}else $('now').textContent='YouTube загружается…'}
  if(t.src==='file'){$('au').src=t.id;$('au').volume=v/100;$('au').play()}
  if(t.src==='soundcloud'){const w=SC.Widget(frame('https://w.soundcloud.com/player/?auto_play=true&url='+encodeURIComponent(t.id),166));sc=w;const on=(e,f)=>w.bind(e,x=>{if(sc===w)f(x)});
   on('ready',()=>{w.setVolume(v);w.getDuration(d=>dur=d/1000)});on('play',()=>state(true));on('pause',()=>state(false));on('finish',ended);on('playProgress',p=>pos=p.currentPosition/1000)}
@@ -107,7 +107,7 @@ function state(on){playing=on;document.body.classList.toggle('play',on)}
 function step(d){if(!queue.length)return;play(shuf?Math.floor(Math.random()*queue.length):(i+d+queue.length)%queue.length)}
 function ended(){rep?play(i):step(1)}
 function toggle(){if(!cur)return;if(cur.src==='youtube')playing?yt.pauseVideo():yt.playVideo();if(cur.src==='file')playing?$('au').pause():$('au').play();if(cur.src==='soundcloud')sc.toggle();if(cur.src==='radio')playing?$('au').pause():$('au').play();if(cur.src==='rutube')rt(playing?'player:pause':'player:play')}
-window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{height:200,width:'100%',events:{onStateChange:e=>{if(cur?.src!=='youtube')return;if(e.data===0)ended();else state(e.data===1)},onError:()=>$('now').textContent='Видео недоступно для встраивания'}})};
+window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{height:200,width:'100%',events:{onReady:()=>{yt.setVolume(+$('vol').value);if(cur?.src==='youtube'){$('now').textContent=cur.name;yt.loadVideoById(cur.id)}},onStateChange:e=>{if(cur?.src!=='youtube')return;if(e.data===0)ended();else state(e.data===1)},onError:()=>$('now').textContent='Видео недоступно для встраивания'}})};
 $('au').onplay=()=>state(true);$('au').onpause=()=>state(false);$('au').onended=ended;
 setInterval(()=>{if(playing){total+=.5;save('total',total)}if(cur?.src==='youtube'&&yt?.getDuration){pos=yt.getCurrentTime();dur=yt.getDuration()}if(cur?.src==='file'){pos=$('au').currentTime;dur=$('au').duration}
  $('time').textContent=Math.floor(pos/60)+':'+String(Math.floor(pos%60)).padStart(2,'0');if(document.activeElement!==$('seek'))$('seek').value=dur?pos/dur*1000:0},500);
@@ -138,4 +138,5 @@ $('impf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text
  if(!ok(j.fav)||!Object.values(j.pls).every(ok)||!Object.keys(j.pls).length)throw 0;fav=j.fav;pls=j.pls;save('fav',fav);usePl(Object.keys(pls)[0])}catch{alert('Не удалось прочитать файл')}e.target.value=''};
 addEventListener('keydown',e=>{if(['INPUT','SELECT'].includes(e.target.tagName)||e.ctrlKey||e.metaKey)return;if(e.code==='ArrowRight')step(1);if(e.code==='ArrowLeft')step(-1);if(e.code==='KeyM')$('mini').click()});
 look();draw();
+document.body.append(Object.assign(document.createElement('script'),{src:'https://www.youtube.com/iframe_api'}));
 </script></body></html>
