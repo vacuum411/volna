@@ -21,7 +21,7 @@ body.mini{grid-template:auto auto/minmax(0,420px);justify-content:center;height:
 </style></head><body>
 <nav><h1>Волна</h1></nav>
 <main><div class="row" id="srch"><input type="text" id="q" placeholder="Название или ссылка"><button id="go">Найти</button></div>
-<div class="row" id="tools"><button id="wave">Моя волна</button><button id="radio">Радио</button><button id="pick">Мои файлы</button><button id="key">Ключ YouTube</button><button id="theme">Тема</button><button id="vinyl">Пластинка</button><button id="exp">Экспорт</button><button id="imp">Импорт</button><input type="file" id="impf" accept=".json" hidden><input type="file" id="files" accept="audio/*" multiple hidden></div>
+<div class="row" id="tools"><button id="frt">Искать на RUTUBE</button><button id="fya">Искать в Яндексе</button><button id="wave">Моя волна</button><button id="radio">Радио</button><button id="pick">Мои файлы</button><button id="key">Ключ YouTube</button><button id="theme">Тема</button><button id="vinyl">Пластинка</button><button id="exp">Экспорт</button><button id="imp">Импорт</button><input type="file" id="impf" accept=".json" hidden><input type="file" id="files" accept="audio/*" multiple hidden></div>
 <h2 id="title"></h2><div class="row" id="plbar"><select id="pl" aria-label="Плейлист"></select><button id="pnew">Новый</button><button id="pdel">Удалить</button></div><div id="list"></div></main>
 <aside><div id="disc"><i id="art"></i></div><div id="stage"><div id="yt"></div></div><div id="ext"></div></aside>
 <footer><div id="now">Ничего не играет</div><button id="prev" aria-label="Назад">⏮</button><button id="pp" aria-label="Пауза или пуск">⏯</button><button id="next" aria-label="Дальше">⏭</button><span id="time">0:00</span><input type="range" id="seek" max="1000" value="0" aria-label="Позиция"><button id="rep">Повтор</button><button id="shuf">Перемешать</button><button id="sleep">Сон</button><button id="mini">Мини</button><input type="range" id="vol" value="70" aria-label="Громкость"></footer>
@@ -137,6 +137,8 @@ $('imp').onclick=()=>$('impf').click();
 $('impf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text()),ok=a=>Array.isArray(a)&&a.every(t=>t&&Object.hasOwn(colors,t.src)&&typeof t.id==='string'&&typeof t.name==='string');
  if(!ok(j.fav)||!Object.values(j.pls).every(ok)||!Object.keys(j.pls).length)throw 0;fav=j.fav;pls=j.pls;save('fav',fav);usePl(Object.keys(pls)[0])}catch{alert('Не удалось прочитать файл')}e.target.value=''};
 addEventListener('keydown',e=>{if(['INPUT','SELECT'].includes(e.target.tagName)||e.ctrlKey||e.metaKey)return;if(e.code==='ArrowRight')step(1);if(e.code==='ArrowLeft')step(-1);if(e.code==='KeyM')$('mini').click()});
+const ext=base=>()=>{const q=$('q').value.trim();if(!q){view='search';draw();$('q').focus();return alert('Сначала введите название в строку поиска.')}window.open(base+encodeURIComponent(q),'_blank','noopener')};
+$('frt').onclick=ext('https://rutube.ru/search/?query=');$('fya').onclick=ext('https://music.yandex.ru/search?text=');
 look();draw();
 document.body.append(Object.assign(document.createElement('script'),{src:'https://www.youtube.com/iframe_api'}));
 </script></body></html>
